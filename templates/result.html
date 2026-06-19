@@ -1,0 +1,353 @@
+{% extends "layout.html" %}
+
+{% block title %}Prediction Result – DiabetesAI{% endblock %}
+
+{% block content %}
+<section class="result-section">
+    <div class="container py-5">
+        <!-- Result Header -->
+        <div class="result-header text-center mb-5">
+            <div class="result-badge {% if result.risk_level == 'high' %}badge-danger{% else %}badge-success{% endif %}">
+                <i class="fas fa-{{ 'exclamation-triangle' if result.risk_level == 'high' else 'check-circle' }} me-2"></i>
+                Analysis Complete
+            </div>
+            <h1 class="result-title mt-3">
+                {% if result.risk_level == 'high' %}
+                    <span class="text-danger">High Risk</span> Detected
+                {% else %}
+                    <span class="text-success">Low Risk</span> – You're Doing Well!
+                {% endif %}
+            </h1>
+            <p class="result-subtitle">
+                AI-powered diabetes risk assessment for
+                <strong>{{ result.patient.patient_name }}</strong>
+                (ID: {{ result.patient.patient_id }})
+            </p>
+        </div>
+
+        <!-- Patient Details Card -->
+        <div class="result-card glass-card patient-details-card mb-4">
+            <h5 class="card-label mb-3">
+                <i class="fas fa-user-injured me-2"></i>Patient Details
+            </h5>
+            <div class="row g-3">
+                <div class="col-md-4 col-6">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-user me-1"></i> Full Name</span>
+                        <span class="detail-value">{{ result.patient.patient_name }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-id-card me-1"></i> Patient ID</span>
+                        <span class="detail-value">{{ result.patient.patient_id }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-venus-mars me-1"></i> Gender</span>
+                        <span class="detail-value">{{ result.patient.gender }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-calendar-alt me-1"></i> Date of Birth</span>
+                        <span class="detail-value">{{ result.patient.date_of_birth or '—' }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-phone me-1"></i> Phone</span>
+                        <span class="detail-value">{{ result.patient.phone or '—' }}</span>
+                    </div>
+                </div>
+                <div class="col-md-4 col-6">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-envelope me-1"></i> Email</span>
+                        <span class="detail-value">{{ result.patient.email or '—' }}</span>
+                    </div>
+                </div>
+                {% if result.patient.address %}
+                <div class="col-12">
+                    <div class="patient-detail-item">
+                        <span class="detail-label"><i class="fas fa-map-marker-alt me-1"></i> Address</span>
+                        <span class="detail-value">{{ result.patient.address }}</span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <!-- Left Column: Main Results -->
+            <div class="col-lg-7">
+                <!-- Risk Card -->
+                <div class="result-card glass-card mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-6">
+                            <h5 class="card-label">Prediction Result</h5>
+                            <div class="risk-display {% if result.risk_level == 'high' %}risk-high{% else %}risk-low{% endif %}">
+                                <i class="fas fa-{{ 'exclamation-circle' if result.risk_level == 'high' else 'shield-alt' }} risk-icon"></i>
+                                <div>
+                                    <div class="risk-label">{{ result.risk_label }}</div>
+                                    <div class="risk-sublabel">
+                                        {% if result.prediction == 1 %}
+                                            Diabetes indicators detected
+                                        {% else %}
+                                            No diabetes indicators detected
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="card-label">Confidence Score</h5>
+                            <div class="confidence-display">
+                                <div class="confidence-value" id="confidenceValue">{{ result.confidence }}%</div>
+                                <div class="progress confidence-bar mt-2">
+                                    <div class="progress-bar {% if result.risk_level == 'high' %}bg-danger{% else %}bg-success{% endif %}"
+                                         id="confidenceBar"
+                                         role="progressbar"
+                                         data-value="{{ result.confidence }}"
+                                         style="width: 0%"
+                                         aria-valuenow="{{ result.confidence }}"
+                                         aria-valuemin="0" aria-valuemax="100">
+                                    </div>
+                                </div>
+                                <small class="text-muted">Model confidence in this prediction</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Probability Cards -->
+                <div class="row g-3 mb-4">
+                    <div class="col-6">
+                        <div class="prob-card glass-card prob-diabetes">
+                            <div class="prob-icon"><i class="fas fa-exclamation-triangle"></i></div>
+                            <div class="prob-value">{{ result.probability }}%</div>
+                            <div class="prob-label">Diabetes Probability</div>
+                        </div>
+                    </div>
+                    <div class="col-6">
+                        <div class="prob-card glass-card prob-healthy">
+                            <div class="prob-icon"><i class="fas fa-heart"></i></div>
+                            <div class="prob-value">{{ "%.2f"|format(100 - result.probability) }}%</div>
+                            <div class="prob-label">Healthy Probability</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Summary -->
+                <div class="result-card glass-card">
+                    <h5 class="card-label mb-3">
+                        <i class="fas fa-clipboard-list me-2"></i>Clinical Parameters
+                    </h5>
+                    <div class="table-responsive">
+                        <table class="table summary-table">
+                            <thead>
+                                <tr>
+                                    <th>Parameter</th>
+                                    <th>Your Value</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set labels = {
+                                    'Pregnancies': ('Pregnancies', ''),
+                                    'Glucose': ('Glucose', 'mg/dL'),
+                                    'BloodPressure': ('Blood Pressure', 'mmHg'),
+                                    'SkinThickness': ('Skin Thickness', 'mm'),
+                                    'Insulin': ('Insulin', 'mu U/ml'),
+                                    'BMI': ('BMI', ''),
+                                    'DiabetesPedigreeFunction': ('Pedigree Function', ''),
+                                    'Age': ('Age', 'years')
+                                } %}
+                                {% for key, (label, unit) in labels.items() %}
+                                <tr>
+                                    <td><i class="fas fa-circle text-primary me-2" style="font-size:6px"></i>{{ label }}</td>
+                                    <td><strong>{{ result.inputs[key] }}{% if unit %} {{ unit }}{% endif %}</strong></td>
+                                    <td>
+                                        {% if key == 'Glucose' and result.inputs[key] > 140 %}
+                                            <span class="badge bg-warning">Elevated</span>
+                                        {% elif key == 'BMI' and result.inputs[key] > 30 %}
+                                            <span class="badge bg-warning">High</span>
+                                        {% elif key == 'BloodPressure' and result.inputs[key] > 90 %}
+                                            <span class="badge bg-warning">High</span>
+                                        {% else %}
+                                            <span class="badge bg-success">Normal</span>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Chart & Recommendations -->
+            <div class="col-lg-5">
+                <!-- Doughnut Chart -->
+                <div class="result-card glass-card chart-card mb-4">
+                    <h5 class="card-label mb-3">
+                        <i class="fas fa-chart-pie me-2"></i>Prediction Probability
+                    </h5>
+                    <div class="chart-container">
+                        <canvas id="riskChart" aria-label="Diabetes risk probability chart"></canvas>
+                    </div>
+                    <div class="chart-legend">
+                        <div class="chart-legend-item">
+                            <span class="chart-legend-dot" style="background:#f5576c"></span>
+                            Diabetes Risk ({{ result.probability }}%)
+                        </div>
+                        <div class="chart-legend-item">
+                            <span class="chart-legend-dot" style="background:#4facfe"></span>
+                            Healthy ({{ "%.2f"|format(100 - result.probability) }}%)
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <div class="result-card glass-card">
+                    <h5 class="card-label mb-3">
+                        <i class="fas fa-lightbulb me-2"></i>Health Recommendations
+                    </h5>
+                    <ul class="recommendations-list">
+                        {% for rec in result.recommendations %}
+                        <li>
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            {{ rec }}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="result-actions text-center mt-5">
+            <a href="{{ url_for('index') }}#predict" class="btn btn-primary-gradient btn-lg me-3">
+                <i class="fas fa-redo me-2"></i>Predict Again
+            </a>
+            <a href="{{ url_for('download_pdf', record_id=result.record_id) }}"
+               class="btn btn-outline-glass btn-lg">
+                <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+            </a>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+    const diabetesProb = {{ result.probability }};
+    const healthyProb = {{ "%.2f"|format(100 - result.probability) }};
+    let riskChartInstance = null;
+
+    /** Read theme-aware text color for chart labels */
+    function getChartTextColor() {
+        return getComputedStyle(document.body).color || '#1e293b';
+    }
+
+    /** Center label plugin – shows main probability inside doughnut */
+    const centerTextPlugin = {
+        id: 'centerText',
+        afterDraw(chart) {
+            const { ctx, chartArea } = chart;
+            if (!chartArea) return;
+
+            const centerX = (chartArea.left + chartArea.right) / 2;
+            const centerY = (chartArea.top + chartArea.bottom) / 2;
+
+            ctx.save();
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.font = 'bold 28px Poppins, sans-serif';
+            ctx.fillStyle = getChartTextColor();
+            ctx.fillText(diabetesProb + '%', centerX, centerY - 8);
+            ctx.font = '500 13px Inter, sans-serif';
+            ctx.fillStyle = getChartTextColor();
+            ctx.globalAlpha = 0.65;
+            ctx.fillText('Diabetes Risk', centerX, centerY + 18);
+            ctx.restore();
+        }
+    };
+
+    function initRiskChart() {
+        const canvas = document.getElementById('riskChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+
+        if (riskChartInstance) {
+            riskChartInstance.destroy();
+        }
+
+        riskChartInstance = new Chart(canvas.getContext('2d'), {
+            type: 'doughnut',
+            data: {
+                labels: ['Diabetes Risk', 'Healthy'],
+                datasets: [{
+                    data: [diabetesProb, healthyProb],
+                    backgroundColor: ['#f5576c', '#4facfe'],
+                    borderColor: ['#ffffff', '#ffffff'],
+                    borderWidth: 3,
+                    hoverOffset: 12,
+                    hoverBorderWidth: 0
+                }]
+            },
+            plugins: [centerTextPlugin],
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '72%',
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 900,
+                    easing: 'easeOutQuart'
+                },
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(26, 58, 92, 0.92)',
+                        titleFont: { family: 'Poppins', size: 13 },
+                        bodyFont: { family: 'Inter', size: 12 },
+                        padding: 12,
+                        cornerRadius: 8,
+                        callbacks: {
+                            label: (ctx) => ` ${ctx.label}: ${ctx.parsed}%`
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        // Animate confidence bar
+        const bar = document.getElementById('confidenceBar');
+        if (bar) {
+            const target = parseFloat(bar.dataset.value);
+            setTimeout(() => { bar.style.width = target + '%'; }, 300);
+        }
+
+        // Init chart after layout + entry animations so canvas has real dimensions
+        requestAnimationFrame(() => {
+            setTimeout(initRiskChart, 350);
+        });
+    });
+
+    // Re-render chart on theme toggle
+    const themeToggle = document.getElementById('themeToggle');
+    if (themeToggle) {
+        themeToggle.addEventListener('click', () => {
+            setTimeout(initRiskChart, 200);
+        });
+    }
+
+    window.addEventListener('resize', () => {
+        if (riskChartInstance) riskChartInstance.resize();
+    });
+</script>
+{% endblock %}

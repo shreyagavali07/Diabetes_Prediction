@@ -1,0 +1,363 @@
+{% extends "layout.html" %}
+
+{% block title %}DiabetesAI – Smart Diabetes Risk Prediction{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero-section" id="home">
+    <div class="container">
+        <div class="row align-items-center min-vh-100 py-5">
+            <div class="col-lg-6 hero-content">
+                <div class="hero-badge animate-fade-in">
+                    <i class="fas fa-robot me-2"></i>AI-Powered Healthcare
+                </div>
+                <h1 class="hero-title animate-fade-in-up">
+                    Predict Diabetes Risk with
+                    <span class="gradient-text">Machine Learning</span>
+                </h1>
+                <p class="hero-subtitle animate-fade-in-up delay-1">
+                    Advanced Logistic Regression model trained on the Pima Indians Diabetes
+                    Dataset. Get instant, data-driven health insights with personalized
+                    recommendations.
+                </p>
+                <div class="hero-actions animate-fade-in-up delay-2">
+                    <a href="#predict" class="btn btn-primary-gradient btn-lg me-3">
+                        <i class="fas fa-stethoscope me-2"></i>Start Prediction
+                    </a>
+                    <a href="#features" class="btn btn-outline-glass btn-lg">
+                        <i class="fas fa-play-circle me-2"></i>Learn More
+                    </a>
+                </div>
+                <div class="hero-trust animate-fade-in-up delay-3">
+                    <div class="trust-item">
+                        <i class="fas fa-shield-alt"></i>
+                        <span>Secure & Private</span>
+                    </div>
+                    <div class="trust-item">
+                        <i class="fas fa-bolt"></i>
+                        <span>Instant Results</span>
+                    </div>
+                    <div class="trust-item">
+                        <i class="fas fa-chart-line"></i>
+                        <span>{{ model_accuracy }}% Accuracy</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 hero-image-col">
+                <div class="hero-image-wrapper animate-float">
+                    <img src="{{ url_for('static', filename='images/hero.svg') }}"
+                         alt="AI Healthcare Doctor Illustration"
+                         class="hero-img">
+                    <div class="hero-glow"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Statistics Section -->
+<section class="stats-section" id="stats">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-md-3 col-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon"><i class="fas fa-users"></i></div>
+                    <div class="stat-number" data-target="{{ stats.total_predictions }}">0</div>
+                    <div class="stat-label">Total Predictions</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon icon-danger"><i class="fas fa-exclamation-triangle"></i></div>
+                    <div class="stat-number" data-target="{{ stats.high_risk_count }}">0</div>
+                    <div class="stat-label">High Risk Cases</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon icon-success"><i class="fas fa-check-circle"></i></div>
+                    <div class="stat-number" data-target="{{ stats.low_risk_count }}">0</div>
+                    <div class="stat-label">Low Risk Cases</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="stat-card glass-card">
+                    <div class="stat-icon icon-info"><i class="fas fa-percentage"></i></div>
+                    <div class="stat-number" data-target="{{ stats.avg_confidence }}">0</div>
+                    <div class="stat-label">Avg. Confidence %</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section" id="features">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Why Choose Us</span>
+            <h2 class="section-title">Powerful <span class="gradient-text">Features</span></h2>
+            <p class="section-subtitle">Built with cutting-edge ML and modern web technologies</p>
+        </div>
+        <div class="row g-4 mt-2">
+            <div class="col-md-4">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon"><i class="fas fa-brain"></i></div>
+                    <h5>ML-Powered Prediction</h5>
+                    <p>Logistic Regression model trained on 768 patient records with 80/20 train-test split and StandardScaler normalization.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon"><i class="fas fa-chart-pie"></i></div>
+                    <h5>Visual Analytics</h5>
+                    <p>Interactive Chart.js doughnut charts, animated progress bars, and probability cards for clear result visualization.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon"><i class="fas fa-file-pdf"></i></div>
+                    <h5>PDF Reports</h5>
+                    <p>Download comprehensive PDF prediction reports with health recommendations, input values, and risk assessment.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon"><i class="fas fa-database"></i></div>
+                    <h5>Prediction History</h5>
+                    <p>SQLite database stores all predictions with timestamps for tracking and aggregate statistics display.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon"><i class="fas fa-mobile-alt"></i></div>
+                    <h5>Responsive Design</h5>
+                    <p>Fully responsive Bootstrap 5 layout with glassmorphism UI, dark mode support, and smooth animations.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="feature-card glass-card">
+                    <div class="feature-icon"><i class="fas fa-heartbeat"></i></div>
+                    <h5>Health Recommendations</h5>
+                    <p>Personalized lifestyle and medical recommendations based on your risk level — high or low risk guidance.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Prediction Form Section -->
+<section class="predict-section" id="predict">
+    <div class="container">
+        <div class="section-header text-center">
+            <span class="section-badge">Health Assessment</span>
+            <h2 class="section-title">Diabetes Risk <span class="gradient-text">Prediction</span></h2>
+            <p class="section-subtitle">Enter your health parameters below for an AI-powered risk assessment</p>
+        </div>
+
+        <div class="row justify-content-center mt-4">
+            <div class="col-lg-10">
+                <div class="predict-card glass-card">
+                    <div class="row g-0">
+                        <!-- Doctor Illustration -->
+                        <div class="col-lg-4 predict-sidebar d-none d-lg-flex">
+                            <div class="sidebar-content">
+                                <img src="{{ url_for('static', filename='images/doctor.png') }}"
+                                     alt="Doctor" class="doctor-img">
+                                <h5>Your Health Matters</h5>
+                                <p>Enter patient details and all 8 clinical parameters for an accurate AI assessment.</p>
+                                <ul class="sidebar-tips">
+                                    <li><i class="fas fa-check"></i> Patient name & gender required</li>
+                                    <li><i class="fas fa-check"></i> Use recent medical values</li>
+                                    <li><i class="fas fa-check"></i> Results in seconds</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <!-- Form -->
+                        <div class="col-lg-8">
+                            <form action="{{ url_for('predict') }}" method="POST"
+                                  class="prediction-form needs-validation" novalidate id="predictionForm">
+
+                                <!-- Patient Details Section -->
+                                <div class="form-section mb-4">
+                                    <h6 class="form-section-title">
+                                        <i class="fas fa-user-injured me-2"></i>Patient Details
+                                    </h6>
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="patient_name">
+                                                <i class="fas fa-user text-primary me-1"></i> Full Name <span class="text-danger">*</span>
+                                            </label>
+                                            <input type="text" class="form-control glass-input" id="patient_name"
+                                                   name="patient_name" placeholder="e.g. John Smith" required
+                                                   minlength="2" maxlength="100">
+                                            <div class="invalid-feedback">Please enter the patient's full name.</div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="patient_id">
+                                                <i class="fas fa-id-card text-info me-1"></i> Patient ID
+                                            </label>
+                                            <input type="text" class="form-control glass-input" id="patient_id"
+                                                   name="patient_id" placeholder="Auto-generated if left blank"
+                                                   maxlength="30">
+                                            <small class="form-text text-muted">Leave blank to auto-generate</small>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="gender">
+                                                <i class="fas fa-venus-mars text-purple me-1"></i> Gender <span class="text-danger">*</span>
+                                            </label>
+                                            <select class="form-control glass-input" id="gender" name="gender" required>
+                                                <option value="" disabled selected>Select gender</option>
+                                                <option value="Male">Male</option>
+                                                <option value="Female">Female</option>
+                                                <option value="Other">Other</option>
+                                            </select>
+                                            <div class="invalid-feedback">Please select a gender.</div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="date_of_birth">
+                                                <i class="fas fa-calendar-alt text-secondary me-1"></i> Date of Birth
+                                            </label>
+                                            <input type="date" class="form-control glass-input" id="date_of_birth"
+                                                   name="date_of_birth" max="2026-12-31">
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="phone">
+                                                <i class="fas fa-phone text-success me-1"></i> Phone Number
+                                            </label>
+                                            <input type="tel" class="form-control glass-input" id="phone"
+                                                   name="phone" placeholder="e.g. +1 555 123 4567"
+                                                   pattern="[\d\s\-\+\(\)]{7,20}">
+                                            <div class="invalid-feedback">Enter a valid phone number.</div>
+                                        </div>
+
+                                        <div class="col-md-6">
+                                            <label class="form-label" for="email">
+                                                <i class="fas fa-envelope text-warning me-1"></i> Email Address
+                                            </label>
+                                            <input type="email" class="form-control glass-input" id="email"
+                                                   name="email" placeholder="e.g. patient@email.com">
+                                            <div class="invalid-feedback">Enter a valid email address.</div>
+                                        </div>
+
+                                        <div class="col-12">
+                                            <label class="form-label" for="address">
+                                                <i class="fas fa-map-marker-alt text-danger me-1"></i> Address
+                                            </label>
+                                            <textarea class="form-control glass-input" id="address" name="address"
+                                                      rows="2" placeholder="Street, City, State, ZIP"
+                                                      maxlength="250"></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Clinical Parameters Section -->
+                                <div class="form-section mb-2">
+                                    <h6 class="form-section-title">
+                                        <i class="fas fa-stethoscope me-2"></i>Clinical Parameters
+                                    </h6>
+                                </div>
+
+                                <div class="row g-3">
+                                    <!-- Pregnancies -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="Pregnancies">
+                                            <i class="fas fa-baby text-primary me-1"></i> Pregnancies
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="Pregnancies"
+                                               name="Pregnancies" placeholder="e.g. 2" min="0" max="20" required>
+                                        <div class="invalid-feedback">Enter pregnancies (0–20).</div>
+                                    </div>
+
+                                    <!-- Glucose -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="Glucose">
+                                            <i class="fas fa-tint text-danger me-1"></i> Glucose (mg/dL)
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="Glucose"
+                                               name="Glucose" placeholder="e.g. 120" min="0" max="300" required>
+                                        <div class="invalid-feedback">Enter glucose level (0–300 mg/dL).</div>
+                                    </div>
+
+                                    <!-- Blood Pressure -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="BloodPressure">
+                                            <i class="fas fa-heartbeat text-danger me-1"></i> Blood Pressure (mmHg)
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="BloodPressure"
+                                               name="BloodPressure" placeholder="e.g. 70" min="0" max="200" required>
+                                        <div class="invalid-feedback">Enter blood pressure (0–200 mmHg).</div>
+                                    </div>
+
+                                    <!-- Skin Thickness -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="SkinThickness">
+                                            <i class="fas fa-ruler text-info me-1"></i> Skin Thickness (mm)
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="SkinThickness"
+                                               name="SkinThickness" placeholder="e.g. 20" min="0" max="100" required>
+                                        <div class="invalid-feedback">Enter skin thickness (0–100 mm).</div>
+                                    </div>
+
+                                    <!-- Insulin -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="Insulin">
+                                            <i class="fas fa-syringe text-warning me-1"></i> Insulin (mu U/ml)
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="Insulin"
+                                               name="Insulin" placeholder="e.g. 80" min="0" max="900" required>
+                                        <div class="invalid-feedback">Enter insulin level (0–900 mu U/ml).</div>
+                                    </div>
+
+                                    <!-- BMI -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="BMI">
+                                            <i class="fas fa-weight text-success me-1"></i> BMI
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="BMI"
+                                               name="BMI" placeholder="e.g. 25.4" min="0" max="70" step="0.1" required>
+                                        <div class="invalid-feedback">Enter BMI (0–70).</div>
+                                    </div>
+
+                                    <!-- Diabetes Pedigree Function -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="DiabetesPedigreeFunction">
+                                            <i class="fas fa-dna text-purple me-1"></i> Diabetes Pedigree Function
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="DiabetesPedigreeFunction"
+                                               name="DiabetesPedigreeFunction" placeholder="e.g. 0.627" min="0" max="3" step="0.001" required>
+                                        <div class="invalid-feedback">Enter pedigree function (0–3).</div>
+                                    </div>
+
+                                    <!-- Age -->
+                                    <div class="col-md-6">
+                                        <label class="form-label" for="Age">
+                                            <i class="fas fa-birthday-cake text-secondary me-1"></i> Age (years)
+                                        </label>
+                                        <input type="number" class="form-control glass-input" id="Age"
+                                               name="Age" placeholder="e.g. 35" min="1" max="120" required>
+                                        <div class="invalid-feedback">Enter age (1–120 years).</div>
+                                    </div>
+                                </div>
+
+                                <div class="form-actions mt-4">
+                                    <button type="submit" class="btn btn-primary-gradient btn-lg w-100" id="submitBtn">
+                                        <i class="fas fa-brain me-2"></i>Analyze with AI
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}

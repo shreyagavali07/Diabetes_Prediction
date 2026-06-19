@@ -1,0 +1,287 @@
+/* ==========================================================================
+   DiabetesAI – Animation Stylesheet
+   Keyframes, entrance animations, and interactive effects
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   Keyframes
+   -------------------------------------------------------------------------- */
+@keyframes floatCircle {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    33% { transform: translate(30px, -30px) scale(1.05); }
+    66% { transform: translate(-20px, 20px) scale(0.95); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-20px); }
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.1); opacity: 0.8; }
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+@keyframes loadingProgress {
+    0% { width: 0%; margin-left: 0; }
+    50% { width: 80%; margin-left: 10%; }
+    100% { width: 0%; margin-left: 100%; }
+}
+
+@keyframes shimmer {
+    0% { background-position: -200% center; }
+    100% { background-position: 200% center; }
+}
+
+@keyframes scaleIn {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@keyframes slideInLeft {
+    from {
+        opacity: 0;
+        transform: translateX(-40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes slideInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@keyframes glow {
+    0%, 100% { box-shadow: 0 0 20px rgba(79, 172, 254, 0.3); }
+    50% { box-shadow: 0 0 40px rgba(79, 172, 254, 0.6); }
+}
+
+/* --------------------------------------------------------------------------
+   Entrance Animations
+   -------------------------------------------------------------------------- */
+.animate-fade-in {
+    animation: fadeIn 0.8s ease forwards;
+}
+
+.animate-fade-in-up {
+    animation: fadeInUp 0.8s ease forwards;
+    opacity: 0;
+}
+
+.animate-float {
+    animation: float 4s ease-in-out infinite;
+}
+
+.delay-1 { animation-delay: 0.2s; }
+.delay-2 { animation-delay: 0.4s; }
+.delay-3 { animation-delay: 0.6s; }
+
+/* Scroll-triggered animations */
+.animate-on-scroll {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.animate-on-scroll.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* --------------------------------------------------------------------------
+   AI Loader
+   -------------------------------------------------------------------------- */
+.ai-loader {
+    position: relative;
+    width: 100px;
+    height: 100px;
+    margin: 0 auto;
+}
+
+.loader-ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 3px solid transparent;
+}
+
+.loader-ring:nth-child(1) {
+    border-top-color: #4facfe;
+    animation: spin 1.2s linear infinite;
+}
+
+.loader-ring:nth-child(2) {
+    inset: 10px;
+    border-right-color: #00f2fe;
+    animation: spin 1.8s linear infinite reverse;
+}
+
+.loader-ring:nth-child(3) {
+    inset: 20px;
+    border-bottom-color: #f5576c;
+    animation: spin 2.4s linear infinite;
+}
+
+.loader-icon {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 1.5rem;
+    color: #4facfe;
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Card Hover Effects
+   -------------------------------------------------------------------------- */
+.glass-card {
+    animation: scaleIn 0.5s ease forwards;
+}
+
+.feature-card {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                box-shadow 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-8px);
+}
+
+.stat-card {
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: scale(1.03);
+}
+
+/* --------------------------------------------------------------------------
+   Button Ripple Effect
+   -------------------------------------------------------------------------- */
+.btn-primary-gradient:active {
+    transform: scale(0.97);
+}
+
+/* --------------------------------------------------------------------------
+   Page Transitions
+   -------------------------------------------------------------------------- */
+main {
+    animation: fadeIn 0.4s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Result Page Animations
+   -------------------------------------------------------------------------- */
+.result-section .result-card {
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+}
+
+.result-section .col-lg-7 > .result-card { animation-delay: 0.1s; }
+.result-section .col-lg-5 > .result-card:nth-child(1) { animation-delay: 0.2s; }
+.result-section .col-lg-5 > .result-card:nth-child(2) { animation-delay: 0.3s; }
+
+/* Keep chart card visible for Chart.js layout after animation */
+.result-section .chart-card {
+    animation: fadeInUp 0.6s ease 0.2s forwards;
+}
+
+.prob-card {
+    animation: scaleIn 0.5s ease forwards;
+    opacity: 0;
+}
+
+.prob-card:nth-child(1) { animation-delay: 0.3s; }
+.prob-card:nth-child(2) { animation-delay: 0.4s; }
+
+/* --------------------------------------------------------------------------
+   Navbar Scroll Animation
+   -------------------------------------------------------------------------- */
+.glass-nav {
+    transition: padding 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+}
+
+/* --------------------------------------------------------------------------
+   Shimmer Effect for Loading States
+   -------------------------------------------------------------------------- */
+.shimmer {
+    background: linear-gradient(90deg,
+        rgba(255,255,255,0) 0%,
+        rgba(255,255,255,0.3) 50%,
+        rgba(255,255,255,0) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Glow Effect
+   -------------------------------------------------------------------------- */
+.glow-effect {
+    animation: glow 2s ease-in-out infinite;
+}
+
+/* --------------------------------------------------------------------------
+   Counter Animation Helper
+   -------------------------------------------------------------------------- */
+.stat-number.counting {
+    transition: none;
+}
+
+/* --------------------------------------------------------------------------
+   Form Focus Animation
+   -------------------------------------------------------------------------- */
+.glass-input {
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.glass-input:focus {
+    transform: translateY(-1px);
+}
+
+/* --------------------------------------------------------------------------
+   Reduced Motion
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}

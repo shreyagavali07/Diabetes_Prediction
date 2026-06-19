@@ -1,0 +1,33 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+.venv/
+
+# ML artifacts (regenerated on build)
+# Keep pkl files for local dev; uncomment for gitignore if preferred
+# diabetes_model.pkl
+# scaler.pkl
+
+# Database
+predictions.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment
+.env
+.env.local
+
+# Generated plots (optional - can be committed)
+# static/plots/
